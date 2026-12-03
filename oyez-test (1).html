@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oyez API check</title>
+  <meta name="description" content="A quick test that the Oyez API can be called from this site.">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    li { margin-bottom: 0.75rem; }
+    .pass { color: #1a7f37; font-weight: 600; }
+    .fail { color: #c62828; font-weight: 600; }
+    code { background: #f2f2f2; padding: 0 0.25rem; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h1>Oyez API check</h1>
+  <p>Each step below runs automatically. All four should say PASS.</p>
+  <ol id="results"></ol>
+  <audio id="player" controls hidden></audio>
+
+  <script>
+    const results = document.querySelector("#results");
+    const player = document.querySelector("#player");
+
+    function report(step, ok, detail) {
+      const item = document.createElement("li");
+      item.innerHTML = `<span class="${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"}</span> ${step}<br>${detail}`;
+      results.append(item);
+    }
+
+    async function getJSON(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Server answered with status ${response.status}`);
+      return response.json();
+    }
+
+    function explain(error) {
+      // A TypeError from fetch usually means the browser blocked the request (CORS) or the network failed.
+      return error instanceof TypeError
+        ? "The browser blocked the request or couldn't connect. Open the console (Cmd+Option+J) and look for a red CORS error."
+        : error.message;
+    }
+
+    async function run() {
+      // Step 1: list of cases
+      let cases;
+      try {
+        cases = await getJSON("https://api.oyez.org/cases?per_page=5&filter=term:2023");
+        report("Case list loads", cases.length > 0, `Got ${cases.length} cases, e.g. <em>${cases[0]?.name ?? "?"}</em>`);
+      } catch (error) {
+        report("Case list loads", false, explain(error));
+        return;
+      }
+
+      // Step 2: one case's full details
+      let detail;
+      try {
+        const withAudio = cases.find((c) => c.href) || cases[0];
+        detail = await getJSON(withAudio.href);
+        const votes = detail.decisions?.[0]?.votes?.length ?? 0;
+        report("Case details load", true,
+          `<em>${detail.name}</em>. Question: ${(detail.question || "none listed").replace(/<[^>]+>/g, "").slice(0, 160)}…<br>Decision: ${detail.decisions?.[0]?.majority_vote ?? "?"}–${detail.decisions?.[0]?.minority_vote ?? "?"}, with ${votes} individual justice votes`);
+      } catch (error) {
+        report("Case details load", false, explain(error));
+        return;
+      }
+
+      // Step 3: oral argument media and transcript
+      let media;
+      try {
+        const argument = detail.oral_argument_audio?.[0];
+        if (!argument) throw new Error("This case has no oral argument audio listed.");
+        media = await getJSON(argument.href);
+        const turns = (media.transcript?.sections ?? []).reduce((sum, s) => sum + (s.turns?.length ?? 0), 0);
+        report("Transcript loads", turns > 0, `${turns} speaking turns with timestamps`);
+      } catch (error) {
+        report("Transcript loads", false, explain(error));
+        return;
+      }
+
+      // Step 4: audio file plays
+      const file = (media.media_file ?? []).find((m) => m?.href);
+      if (!file) {
+        report("Audio file found", false, "No audio file listed for this argument.");
+        return;
+      }
+      player.src = file.href;
+      player.hidden = false;
+      player.addEventListener("loadedmetadata", () =>
+        report("Audio file loads", true, `${Math.round(player.duration / 60)} minutes long. Press play to hear it.<br><code>${file.href}</code>`), { once: true });
+      player.addEventListener("error", () =>
+        report("Audio file loads", false, `The audio wouldn't load: <code>${file.href}</code>`), { once: true });
+    }
+
+    run();
+  </script>
+</body>
+</html>
