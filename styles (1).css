@@ -1,0 +1,645 @@
+/* ==========================================================================
+   Take the Bench: styles
+
+   Color system: under Supreme Court Rule 33, a merits brief for the petitioner
+   has a light blue cover and a brief for the respondent has a light red one.
+   Those two cover colors mark the two sides everywhere on the site. Yellow,
+   the color of a reply brief, marks the visitor.
+
+   Type: Source Serif 4 for reading, Public Sans (the U.S. government's
+   typeface) for interface text.
+   ========================================================================== */
+
+:root {
+  --paper: #f2f3ee;
+  --paper-raised: #fbfbf8;
+  --ink: #1d2126;
+  --ink-soft: #555c64;
+  --rule: #c8cbc2;
+  --petitioner-cover: #bcd3ea;
+  --petitioner-ink: #1f4f7d;
+  --respondent-cover: #eec0b7;
+  --respondent-ink: #8d3226;
+  --visitor: #f2d46b;
+  --font-serif: "Source Serif 4", georgia, "Times New Roman", serif;
+  --font-sans: "Public Sans", "Helvetica Neue", arial, sans-serif;
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3rem;
+  --step-2: 1.75rem;
+  --step-3: clamp(2.1rem, 4.5vw, 3rem);
+  --step-4: clamp(2.6rem, 6.5vw, 4.6rem);
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --measure: 40rem;
+  --radius: 6px;
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  font-optical-sizing: auto;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.12;
+  font-weight: 600;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--petitioner-ink);
+  outline-offset: 3px;
+}
+
+main:focus,
+.dockets:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  top: -5rem;
+  left: 1rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-sans);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.view[hidden] {
+  display: none;
+}
+
+/* ---------- Buttons ---------- */
+
+.button {
+  display: inline-block;
+  padding: 0.8rem 1.3rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: 600 var(--step--1) / 1 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.button:hover {
+  background: var(--ink);
+  color: var(--paper-raised);
+}
+
+.button-primary {
+  background: var(--ink);
+  color: var(--paper-raised);
+}
+
+.button-primary:hover {
+  background: var(--petitioner-ink);
+  border-color: var(--petitioner-ink);
+}
+
+.button:disabled {
+  border-color: var(--rule);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+/* ---------- Masthead ---------- */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 1.1rem var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-sans);
+}
+
+.wordmark {
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.record {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: var(--step--1);
+}
+
+.record-label {
+  color: var(--ink-soft);
+}
+
+.record-count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+  padding: clamp(3rem, 9vw, 7rem) var(--gutter) clamp(3rem, 7vw, 5rem);
+}
+
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+}
+
+.hero h1 {
+  max-width: 13ch;
+  font-size: var(--step-4);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+
+.lede {
+  max-width: var(--measure);
+  margin: 1.5rem 0 2rem;
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* The bench: nine justices' seats in an arc, plus the visitor's empty seat. */
+
+.bench {
+  margin: 0;
+  justify-self: center;
+  text-align: center;
+}
+
+.bench-seats {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(0.3rem, 1.2vw, 0.6rem);
+  margin: 0;
+  padding: 2.75rem 0 0;
+  list-style: none;
+}
+
+.seat {
+  display: grid;
+  place-items: center;
+  width: clamp(1.8rem, 5vw, 2.6rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translateY(var(--lift, 0));
+}
+
+.seat:nth-child(1),
+.seat:nth-child(10) {
+  --lift: -2.4rem;
+}
+
+.seat:nth-child(2),
+.seat:nth-child(9) {
+  --lift: -1.35rem;
+}
+
+.seat:nth-child(3),
+.seat:nth-child(8) {
+  --lift: -0.6rem;
+}
+
+.seat:nth-child(4),
+.seat:nth-child(7) {
+  --lift: -0.15rem;
+}
+
+.seat-visitor {
+  border: 2px dashed var(--ink);
+  background: var(--visitor);
+  color: var(--ink);
+  font: 700 0.62rem / 1 var(--font-sans);
+}
+
+.bench figcaption {
+  margin-top: 1.25rem;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* ---------- How it works ---------- */
+
+.how,
+.dockets {
+  padding: 3.5rem var(--gutter);
+  border-top: 1px solid var(--rule);
+}
+
+.section-title {
+  margin-bottom: 2rem;
+  font-size: var(--step-2);
+}
+
+.steps {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+@media (min-width: 760px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.steps li {
+  counter-increment: step;
+}
+
+.steps h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+  font-size: var(--step-1);
+}
+
+.steps h3::before {
+  content: counter(step);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.steps p {
+  max-width: 32ch;
+  color: var(--ink-soft);
+}
+
+/* ---------- Dockets ---------- */
+
+.docket-list {
+  display: grid;
+  gap: 3rem;
+}
+
+.docket {
+  display: grid;
+  gap: 1rem 3rem;
+}
+
+@media (min-width: 900px) {
+  .docket {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  /* The docket title stays in view while its cases scroll past. */
+  .docket-heading {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+  }
+}
+
+.docket-title {
+  font-size: var(--step-2);
+}
+
+.docket-prompt {
+  margin-top: 0.4rem;
+  max-width: 28ch;
+  color: var(--ink-soft);
+}
+
+.case-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1.5px solid var(--ink);
+  list-style: none;
+}
+
+.case-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem 1.5rem;
+  padding: 1rem 0.25rem;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.case-link:hover {
+  background: var(--paper-raised);
+}
+
+/* Case names are italicized, as in legal writing. */
+.case-link-name {
+  font-size: var(--step-1);
+  font-style: italic;
+  font-weight: 600;
+}
+
+.case-link-year {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.case-link-hook {
+  grid-column: 1 / -1;
+  max-width: 60ch;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Case view ---------- */
+
+.case {
+  padding: 1.5rem var(--gutter) 4rem;
+}
+
+.case-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+}
+
+.back-link {
+  font-weight: 600;
+}
+
+.case-position {
+  color: var(--ink-soft);
+}
+
+/* The caption is laid out like the cover of a Supreme Court brief. */
+.caption {
+  max-width: 46rem;
+  margin: 2.5rem auto 3.5rem;
+  padding: 2.5rem 1rem;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  text-align: center;
+}
+
+.caption-docket {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.caption-court {
+  margin-top: 1.25rem;
+  font-variant: small-caps;
+  font-size: var(--step-1);
+  letter-spacing: 0.04em;
+}
+
+.caption-name {
+  margin-top: 1.5rem;
+  font-size: var(--step-3);
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+
+.caption-term {
+  margin-top: 0.75rem;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+.caption-hook {
+  max-width: 36rem;
+  margin: 1.5rem auto 0;
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+.case-section {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 2.25rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* The caption already ends in a rule, so the first section doesn't need its own. */
+.caption + .case-section {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.case-heading {
+  margin-bottom: 1.1rem;
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  font-weight: 700;
+}
+
+.case-body {
+  max-width: var(--measure);
+}
+
+.placeholder-note {
+  margin-top: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* Briefs: two covers side by side, in the colors the Court requires. */
+
+.briefs {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 760px) {
+  .briefs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.brief {
+  padding: 1.75rem 1.5rem 2rem;
+  border-radius: var(--radius);
+}
+
+.brief-petitioner {
+  background: var(--petitioner-cover);
+}
+
+.brief-respondent {
+  background: var(--respondent-cover);
+}
+
+.brief-kind {
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+
+.brief-petitioner .brief-kind {
+  color: var(--petitioner-ink);
+}
+
+.brief-respondent .brief-kind {
+  color: var(--respondent-ink);
+}
+
+.brief-party {
+  margin: 0.35rem 0 1.1rem;
+  font-size: var(--step-1);
+}
+
+.brief .skeleton-line {
+  background: rgb(29 33 38 / 12%);
+}
+
+/* Pager */
+
+.case-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 62rem;
+  margin: 1rem auto 0;
+  padding-top: 2rem;
+  border-top: 1.5px solid var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+}
+
+.pager-link {
+  display: grid;
+  gap: 0.15rem;
+  max-width: 48%;
+  text-decoration: none;
+}
+
+.pager-next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.pager-label {
+  color: var(--ink-soft);
+}
+
+.pager-name {
+  font-family: var(--font-serif);
+  font-size: var(--step-0);
+  font-style: italic;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Loading skeleton ---------- */
+
+.skeleton {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.skeleton-line {
+  display: block;
+  height: 0.85rem;
+  border-radius: 3px;
+  background: rgb(29 33 38 / 9%);
+  animation: shimmer 1.4s ease-in-out infinite alternate;
+}
+
+.skeleton-line-short {
+  width: 60%;
+}
+
+@keyframes shimmer {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  display: grid;
+  gap: 0.4rem;
+  padding: 2rem var(--gutter) 2.5rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* ---------- Motion preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
