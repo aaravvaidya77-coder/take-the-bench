@@ -1,11 +1,4 @@
-/* ==========================================================================
-   Take the Bench: case data
 
-   Each case points to its Oyez record by October Term year and docket number:
-   https://api.oyez.org/cases/{term}/{docket}
-   The question presented, parties, argument audio, and the Court's ruling
-   load from Oyez. The hooks below are short summaries written for this site.
-   ========================================================================== */
 
 "use strict";
 

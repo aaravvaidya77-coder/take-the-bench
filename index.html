@@ -5,11 +5,169 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Take the Bench: hear real Supreme Court arguments, cast your vote, and find out which justice you decide cases like.">
   <title>Take the Bench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400..700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="bench.js" defer></script>
+  <script src="player.js" defer></script>
+  <script src="vote.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1>Take the Bench</h1>
-    <p>Hear the arguments. Cast your vote. See how the Court ruled.</p>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Gradients shared by every drawing of the bench -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="leather" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#34302e"/>
+        <stop offset="1" stop-color="#121112"/>
+      </linearGradient>
+      <linearGradient id="mahogany" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6a3a24"/>
+        <stop offset="1" stop-color="#3a1f13"/>
+      </linearGradient>
+      <linearGradient id="mahogany-wing" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#55301e"/>
+        <stop offset="1" stop-color="#2c170e"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <header class="masthead">
+    <a class="wordmark" href="#/">Take the Bench</a>
+    <p class="record" aria-live="polite">
+      <span class="record-label">Your record</span>
+      <span class="record-count" id="record-count">0 of 12 decided</span>
+    </p>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- Home view -->
+    <div class="view" id="home-view">
+      <section class="hero drapes" aria-labelledby="hero-title">
+        <div class="hero-text">
+          <h1 id="hero-title">There are nine justices. Today there are ten.</h1>
+          <p class="lede">
+            Hear the real arguments from twelve Supreme Court cases, read each side’s
+            best points, and cast your vote. Then see how the Court ruled and which
+            justice you decide cases like.
+          </p>
+          <a class="button button-visitor" href="#dockets">Choose a docket</a>
+        </div>
+
+        <figure class="bench" aria-labelledby="bench-caption">
+          <!-- The bench and its ten chairs are drawn by app.js -->
+          <div class="bench-art" id="bench-art"></div>
+          <figcaption id="bench-caption">
+            Each justice’s chair is made to order, so no two stand the same height.
+            The empty one at the end is yours.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="record-panel" id="record" aria-labelledby="record-title" hidden>
+        <h2 id="record-title" class="section-title">Your record</h2>
+        <div id="record-body"></div>
+      </section>
+
+      <section class="how" aria-labelledby="how-title">
+        <h2 id="how-title" class="section-title">How a case works</h2>
+        <ol class="steps">
+          <li>
+            <h3>Hear the argument</h3>
+            <p>Listen to the lawyers face the justices, with the transcript following along.</p>
+          </li>
+          <li>
+            <h3>Read the briefs</h3>
+            <p>Each side’s strongest points, on the same blue and red covers the Court requires.</p>
+          </li>
+          <li>
+            <h3>Cast your vote</h3>
+            <p>Decide for one side, then see how all nine justices voted and why.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="dockets" id="dockets" aria-labelledby="dockets-title" tabindex="-1">
+        <h2 id="dockets-title" class="section-title">Choose a docket</h2>
+        <div class="docket-list" id="docket-list">
+          <!-- Filled in by app.js from DOCKETS in data.js -->
+        </div>
+      </section>
+    </div>
+
+    <!-- Case view -->
+    <article class="view case" id="case-view" hidden aria-labelledby="case-name">
+      <nav class="case-nav" aria-label="Case navigation">
+        <a class="back-link" href="#dockets">All dockets</a>
+        <p class="case-position" id="case-position"></p>
+      </nav>
+
+      <header class="caption">
+        <p class="caption-docket" id="caption-docket"></p>
+        <p class="caption-court">In the Supreme Court of the United States</p>
+        <p class="caption-term" id="caption-term"></p>
+        <h1 class="caption-name" id="case-name">Choose a case</h1>
+        <div class="caption-parties" id="caption-parties" aria-live="polite"></div>
+        <p class="caption-writ" id="caption-writ"></p>
+        <p class="caption-hook" id="caption-hook"></p>
+      </header>
+
+      <section class="case-section" aria-labelledby="question-title">
+        <h2 class="case-heading" id="question-title">The question</h2>
+        <div class="case-body" id="question-body" aria-live="polite"></div>
+      </section>
+
+      <section class="case-section" aria-labelledby="argument-title">
+        <h2 class="case-heading" id="argument-title">Hear the argument</h2>
+        <div class="case-body case-body-wide" id="argument-body"></div>
+      </section>
+
+      <section class="case-section" aria-labelledby="briefs-title">
+        <h2 class="case-heading" id="briefs-title">The briefs</h2>
+        <div class="briefs">
+          <section class="brief brief-petitioner" aria-labelledby="petitioner-title">
+            <p class="brief-kind" id="petitioner-kind">Brief for the petitioner</p>
+            <h3 class="brief-party" id="petitioner-title">Petitioner</h3>
+            <div class="brief-body" id="petitioner-body"></div>
+          </section>
+          <section class="brief brief-respondent" aria-labelledby="respondent-title">
+            <p class="brief-kind" id="respondent-kind">Brief for the respondent</p>
+            <h3 class="brief-party" id="respondent-title">Respondent</h3>
+            <div class="brief-body" id="respondent-body"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="case-section" aria-labelledby="vote-title">
+        <h2 class="case-heading" id="vote-title">Your vote</h2>
+        <div class="case-body case-body-wide" id="vote-body"></div>
+      </section>
+
+      <nav class="case-pager" aria-label="Other cases in this docket">
+        <a class="pager-link pager-prev" id="pager-prev" href="#/" hidden></a>
+        <a class="pager-link pager-next" id="pager-next" href="#/" hidden></a>
+      </nav>
+    </article>
   </main>
+
+  <footer class="site-footer">
+    <p>
+      Case records and argument audio from <a href="https://www.oyez.org/">Oyez</a>,
+      a free law project by Cornell’s Legal Information Institute, Justia, and Chicago-Kent College of Law.
+    </p>
+    <p>Built by Aarav Vaidya. Not affiliated with the Supreme Court of the United States.</p>
+  </footer>
+
+  <template id="skeleton-template">
+    <div class="skeleton" aria-hidden="true">
+      <span class="skeleton-line"></span>
+      <span class="skeleton-line"></span>
+      <span class="skeleton-line skeleton-line-short"></span>
+    </div>
+  </template>
 </body>
 </html>
