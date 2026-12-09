@@ -230,6 +230,8 @@ const Verdict = (() => {
 
   function mount(container, options) {
     const { item, record, escapeHTML, onChange, next } = options;
+    // Tells app.js to stamp (or unstamp) the brief cover: onStamp(side, animate) or onStamp(null).
+    const onStamp = options.onStamp || (() => {});
     const winner = winningSide(record);
     const justices = buildJustices(record, winner);
     const decision = record.decisions?.[0] || {};
@@ -446,6 +448,7 @@ const Verdict = (() => {
       verdictEl.querySelector('[data-action="revote"]').addEventListener("click", () => {
         clearVote(item.slug);
         onChange();
+        onStamp(null);
         reset();
         actionsEl.querySelector(".vote-choice")?.focus();
       });
@@ -457,6 +460,7 @@ const Verdict = (() => {
       drawChips(true);
       actionsEl.hidden = true;
       showVerdict(userSide);
+      onStamp(userSide, false);
     }
 
     function castVote(userSide) {
@@ -495,6 +499,7 @@ const Verdict = (() => {
           drawChips(true);
           infoEl.textContent = defaultInfo;
           showVerdict(userSide);
+          onStamp(userSide, !reduceMotion);
           verdictEl.querySelector(".verdict-title")?.setAttribute("tabindex", "-1");
           verdictEl.querySelector(".verdict-title")?.focus({ preventScroll: true });
           verdictEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });

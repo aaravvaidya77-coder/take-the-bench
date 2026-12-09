@@ -47,7 +47,10 @@
   <main id="main" tabindex="-1">
     <!-- Home view -->
     <div class="view" id="home-view">
-      <section class="hero drapes" aria-labelledby="hero-title">
+      <section class="hero drapes" id="hero" aria-labelledby="hero-title">
+        <!-- Curtains that part once per visit; shown only while the hero has .is-opening -->
+        <div class="curtain curtain-left drapes" aria-hidden="true"></div>
+        <div class="curtain curtain-right drapes" aria-hidden="true"></div>
         <div class="hero-text">
           <h1 id="hero-title">There are nine justices. Today there are ten.</h1>
           <p class="lede">
@@ -106,7 +109,7 @@
         <p class="case-position" id="case-position"></p>
       </nav>
 
-      <header class="caption">
+      <header class="caption" id="caption">
         <p class="caption-docket" id="caption-docket"></p>
         <p class="caption-court">In the Supreme Court of the United States</p>
         <p class="caption-term" id="caption-term"></p>
@@ -155,6 +158,10 @@
   </main>
 
   <footer class="site-footer">
+    <figure class="motto">
+      <p class="motto-text">Equal Justice Under Law</p>
+      <figcaption class="motto-caption">Carved above the west entrance of the Supreme Court Building</figcaption>
+    </figure>
     <p>
       Case records and argument audio from <a href="https://www.oyez.org/">Oyez</a>,
       a free law project by Cornell’s Legal Information Institute, Justia, and Chicago-Kent College of Law.

@@ -18,6 +18,8 @@ const state = {
 
 const els = {
   homeView: document.querySelector("#home-view"),
+  hero: document.querySelector("#hero"),
+  caption: document.querySelector("#caption"),
   caseView: document.querySelector("#case-view"),
   benchArt: document.querySelector("#bench-art"),
   docketList: document.querySelector("#docket-list"),
@@ -277,16 +279,30 @@ function renderRecord() {
    Case view: the parts that come from data.js
    ========================================================================== */
 
-function renderPagerLink(link, item, label) {
-  if (!item) {
+/**
+ * The cases before and after this one, across all dockets in order. At the end
+ * of a docket, the next case is the first case of the following docket, and
+ * newDocket says so (the previous case works the same way going backward).
+ */
+function neighbors(item) {
+  const index = ALL_CASES.findIndex((entry) => entry.slug === item.slug);
+  const describe = (other) => (other ? { item: other, newDocket: other.docketId !== item.docketId } : null);
+  return { prev: describe(ALL_CASES[index - 1]), next: describe(ALL_CASES[index + 1]) };
+}
+
+function renderPagerLink(link, neighbor, direction) {
+  if (!neighbor) {
     link.hidden = true;
+    link.replaceChildren();
     return;
   }
+  const word = direction === "next" ? "Next" : "Previous";
+  const label = neighbor.newDocket ? `${word} docket: ${neighbor.item.docketTitle}` : `${word} case`;
   link.hidden = false;
-  link.href = caseHref(item);
+  link.href = caseHref(neighbor.item);
   link.innerHTML = `
-    <span class="pager-label">${label}</span>
-    <span class="pager-name">${escapeHTML(item.name)}</span>`;
+    <span class="pager-label">${escapeHTML(label)}</span>
+    <span class="pager-name">${escapeHTML(neighbor.item.name)}</span>`;
 }
 
 function renderCaseShell(item) {
@@ -300,6 +316,8 @@ function renderCaseShell(item) {
   els.captionHook.textContent = item.hook;
   els.captionParties.replaceChildren();
   els.captionWrit.textContent = "";
+  els.caption.querySelector(".stamp")?.remove();
+  els.caption.classList.remove("is-stamped");
 
   els.petitionerKind.textContent = "Brief for the petitioner";
   els.petitionerTitle.textContent = "Petitioner";
@@ -313,8 +331,9 @@ function renderCaseShell(item) {
 
   showSkeleton(els.voteBody);
 
-  renderPagerLink(els.pagerPrev, docket.cases[index - 1], "Previous case");
-  renderPagerLink(els.pagerNext, docket.cases[index + 1], "Next case");
+  const { prev, next } = neighbors(item);
+  renderPagerLink(els.pagerPrev, prev, "previous");
+  renderPagerLink(els.pagerNext, next, "next");
 
   document.title = `${item.name} | Take the Bench`;
 }
@@ -325,10 +344,12 @@ function renderCaseShell(item) {
  * the brief shows a placeholder.
  */
 function renderBriefPoints(container, points) {
-  if (Array.isArray(points) && points.length > 0) {
+  // Empty slots in data.js are skipped, so a half-written case still looks finished.
+  const written = (Array.isArray(points) ? points : []).filter((point) => typeof point === "string" && point.trim());
+  if (written.length > 0) {
     container.innerHTML = `
       <ol class="brief-points">
-        ${points.map((point) => `<li>${escapeHTML(point)}</li>`).join("")}
+        ${written.map((point) => `<li>${escapeHTML(point)}</li>`).join("")}
       </ol>`;
     return;
   }
@@ -374,18 +395,18 @@ function renderOyezRecord(item, record) {
 }
 
 function renderVote(item, record) {
-  const docket = DOCKETS.find((entry) => entry.id === item.docketId);
-  const index = docket.cases.findIndex((entry) => entry.slug === item.slug);
-  const nextCase = docket.cases[index + 1];
+  const { next } = neighbors(item);
+  let nextLink = { href: "#record", label: "See your record" };
+  if (next && next.newDocket) nextLink = { href: caseHref(next.item), label: `Next docket: ${next.item.docketTitle}` };
+  if (next && !next.newDocket) nextLink = { href: caseHref(next.item), label: `Next case: ${next.item.name}` };
 
   state.verdict = Verdict.mount(els.voteBody, {
     item,
     record,
     escapeHTML,
     onChange: renderRecord,
-    next: nextCase
-      ? { href: caseHref(nextCase), label: `Next case: ${nextCase.name}` }
-      : { href: "#dockets", label: "Choose another docket" }
+    onStamp: (side, animate) => renderStamp(record, side, animate),
+    next: nextLink
   });
 }
 
@@ -401,9 +422,14 @@ function renderParties(record) {
     <p class="party-v">v.</p>
     <p class="party">${escapeHTML(second)}<span class="party-role">${escapeHTML(secondLabel)}</span></p>`;
 
-  const manner = record.manner_of_jurisdiction;
-  const lowerCourt = record.lower_court?.name;
-  els.captionWrit.textContent = manner && lowerCourt ? `On ${manner.toLowerCase()} to the ${lowerCourt}` : "";
+  // Oyez sends this phrase with HTML italics (e.g. "Writ of <i>certiorari</i>"). Read it as plain
+  // text, then italicize Latin terms ourselves, as legal writing does.
+  const manner = oyezParagraphs(record.manner_of_jurisdiction).join(" ");
+  const lowerCourt = oyezParagraphs(record.lower_court?.name).join(" ");
+  els.captionWrit.innerHTML =
+    manner && lowerCourt
+      ? escapeHTML(`On ${manner.toLowerCase()} to the ${lowerCourt}`).replace(/\b(certiorari)\b/gi, "<i>$1</i>")
+      : "";
 
   els.petitionerKind.textContent = `Brief for the ${firstLabel.toLowerCase()}`;
   els.petitionerTitle.textContent = first;
@@ -474,6 +500,28 @@ function renderArgument(item, record) {
   });
 }
 
+/* ---------- The "Decided" stamp ----------
+   After the visitor votes, an ink stamp lands on the brief cover in the color
+   of the side they chose, with the date they decided. */
+
+function renderStamp(record, side, animate) {
+  els.caption.querySelector(".stamp")?.remove();
+  els.caption.classList.toggle("is-stamped", Boolean(side));
+  if (!side) return;
+
+  const vote = Verdict.getVote(state.current?.slug);
+  const decidedOn = vote?.decidedOn ? new Date(vote.decidedOn) : new Date();
+  const label = side === "petitioner" ? record.first_party_label || "Petitioner" : record.second_party_label || "Respondent";
+
+  const stamp = document.createElement("p");
+  stamp.className = `stamp stamp-${side}${animate ? " is-new" : ""}`;
+  stamp.innerHTML = `
+    <span class="stamp-word">Decided</span>
+    <span class="stamp-line">For the ${escapeHTML(label.toLowerCase())}</span>
+    <span class="stamp-date">${escapeHTML(decidedOn.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}</span>`;
+  els.caption.append(stamp);
+}
+
 /** Stop any recording and any reveal in progress before showing another page. */
 function leaveCase() {
   if (state.player) {
@@ -484,6 +532,38 @@ function leaveCase() {
     state.verdict.destroy();
     state.verdict = null;
   }
+}
+
+/* ---------- The curtains ----------
+   The first time the home page appears in a visit, the drapes part to reveal
+   the bench. Skipped for visitors who prefer reduced motion. */
+
+const CURTAIN_KEY = "takeTheBench.curtainsOpened";
+
+function curtainsAlreadyOpened() {
+  try {
+    return window.sessionStorage.getItem(CURTAIN_KEY) === "yes";
+  } catch {
+    return false;
+  }
+}
+
+function openCurtains() {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion || curtainsAlreadyOpened()) return;
+
+  try {
+    window.sessionStorage.setItem(CURTAIN_KEY, "yes");
+  } catch {
+    // Without storage the curtains simply open on every visit to the home page.
+  }
+
+  els.hero.classList.add("is-opening");
+  els.hero.querySelector(".curtain-right").addEventListener(
+    "animationend",
+    () => els.hero.classList.remove("is-opening"),
+    { once: true }
+  );
 }
 
 /* ==========================================================================
@@ -521,10 +601,13 @@ function route() {
   renderDockets();
 
   if (hash === "#dockets") {
-    els.dockets.scrollIntoView({ behavior: "auto" });
+    els.dockets.scrollIntoView({ behavior: "instant" });
     els.dockets.focus({ preventScroll: true });
+  } else if (hash === "#record" && !els.recordPanel.hidden) {
+    els.recordPanel.scrollIntoView({ behavior: "instant" });
   } else if (hash === "#/" || hash === "") {
     window.scrollTo({ top: 0, behavior: "auto" });
+    openCurtains();
   }
 }
 
