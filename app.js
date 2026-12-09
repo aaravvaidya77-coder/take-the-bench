@@ -157,40 +157,67 @@ function renderBench() {
   });
 }
 
+/* ---------- Dockets ----------
+   Each docket is a case file: a header with its span and progress, and its
+   cases drawn as small brief covers. Decided cases carry a stamp in the color
+   of the side the visitor chose. */
+
+/** A small chair silhouette for docket progress; filled yellow once decided. */
+function progressChair(decided) {
+  return `
+    <svg class="progress-chair${decided ? " is-decided" : ""}" viewBox="0 0 18 24" aria-hidden="true">
+      <path d="M3.5 23 L2 7 Q2 1 8 1 H10 Q16 1 16 7 L14.5 23 Z"></path>
+    </svg>`;
+}
+
 function renderDockets() {
-  els.docketList.innerHTML = DOCKETS.map(
-    (docket) => `
+  els.docketList.innerHTML = DOCKETS.map((docket) => {
+    const years = docket.cases.map((item) => item.decided);
+    const decidedCount = docket.cases.filter((item) => Verdict.getVote(item.slug)).length;
+    const progressText = decidedCount === docket.cases.length ? "All decided" : `${decidedCount} of ${docket.cases.length} decided`;
+
+    return `
       <section class="docket" aria-labelledby="docket-${docket.id}">
         <div class="docket-heading">
           <h3 class="docket-title" id="docket-${docket.id}">${escapeHTML(docket.title)}</h3>
           <p class="docket-prompt">${escapeHTML(docket.prompt)}</p>
+          <p class="docket-span">${docket.cases.length} cases, decided ${Math.min(...years)}–${Math.max(...years)}</p>
+          <p class="docket-progress">
+            <span class="progress-chairs">${docket.cases.map((item) => progressChair(Boolean(Verdict.getVote(item.slug)))).join("")}</span>
+            <span class="progress-text">${progressText}</span>
+          </p>
         </div>
-        <ul class="case-list">
+        <ul class="case-grid">
           ${docket.cases
             .map(
               (item) => `
                 <li>
-                  <a class="case-link" href="${caseHref(item)}">
-                    <span class="case-link-name">${escapeHTML(item.name)}</span>
-                    <span class="case-link-year">${item.decided}</span>
-                    <span class="case-link-hook">${escapeHTML(item.hook)}</span>
-                    ${caseStatusHTML(item)}
+                  <a class="case-card${Verdict.getVote(item.slug) ? " is-decided" : ""}" href="${caseHref(item)}">
+                    <span class="case-card-docket">No. ${escapeHTML(item.docket)}</span>
+                    <span class="case-card-name">${escapeHTML(item.name)}</span>
+                    <span class="case-card-year">October Term ${item.term}</span>
+                    <span class="case-card-hook">${escapeHTML(item.hook)}</span>
+                    ${caseStampHTML(item)}
                   </a>
                 </li>`
             )
             .join("")}
         </ul>
-      </section>`
-  ).join("");
+      </section>`;
+  }).join("");
 }
 
-function caseStatusHTML(item) {
+/** The small stamp on a decided case's card. */
+function caseStampHTML(item) {
   const vote = Verdict.getVote(item.slug);
   if (!vote) return "";
-  if (!vote.winner) return '<span class="case-link-status">Decided</span>';
-  return vote.side === vote.winner
-    ? '<span class="case-link-status status-with">You ruled with the Court</span>'
-    : '<span class="case-link-status status-against">You ruled against the Court</span>';
+  let verdict = "";
+  if (vote.winner) verdict = vote.side === vote.winner ? "With the Court" : "Against the Court";
+  return `
+    <span class="mini-stamp mini-stamp-${vote.side}">
+      <span class="mini-stamp-word">Decided</span>
+      ${verdict ? `<span class="mini-stamp-line">${verdict}</span>` : ""}
+    </span>`;
 }
 
 /** The masthead count and the "Your record" panel on the home page. */

@@ -461,52 +461,204 @@ main:focus,
   color: var(--ink-soft);
 }
 
-.case-list {
-  margin: 0;
-  padding: 0;
-  border-top: 1.5px solid var(--ink);
-  list-style: none;
+/* Docket header details: span of years and a row of chairs showing progress. */
+.docket-span {
+  margin-top: 1rem;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
 }
 
-.case-link {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.2rem 1.5rem;
-  padding: 1rem 0.25rem;
-  border-bottom: 1px solid var(--rule);
-  text-decoration: none;
-  transition: background-color 150ms ease;
-}
-
-.case-link:hover {
-  background: var(--paper-raised);
-}
-
-/* Case names are italicized, as in legal writing. */
-.case-link-name {
-  font-size: var(--step-1);
-  font-style: italic;
+.docket-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
   font-weight: 600;
 }
 
-.case-link-year {
+.progress-chairs {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.progress-chair {
+  width: 0.95rem;
+  height: 1.25rem;
+}
+
+.progress-chair path {
+  fill: transparent;
+  stroke: var(--ink-soft);
+  stroke-width: 1.5;
+}
+
+.progress-chair.is-decided path {
+  fill: var(--visitor);
+  stroke: var(--ink);
+}
+
+/* Cases as small brief covers, two to a row on wider screens. */
+.case-grid {
+  display: grid;
+  gap: 1.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .case-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.case-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 1.6rem 1.4rem;
+  border: 1px solid #d6d8cf;
+  border-radius: 2px;
+  background: var(--grain), var(--paper-raised);
+  box-shadow:
+    0 3px 0 -1px var(--paper-raised),
+    0 3px 0 0 #d6d8cf,
+    0 6px 0 -1px var(--paper-raised),
+    0 6px 0 0 #d6d8cf,
+    0 14px 22px -16px rgb(29 33 38 / 35%);
+  text-align: center;
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+/* A decided card makes room at the top for its stamp. */
+.case-card.is-decided {
+  padding-top: 3.1rem;
+}
+
+.case-card::before {
+  content: "";
+  position: absolute;
+  inset: 0.45rem;
+  border: 3px double rgb(29 33 38 / 14%);
+  pointer-events: none;
+}
+
+/* Hovering lifts the cover off the stack, like picking up a brief. */
+.case-card:hover {
+  transform: translateY(-4px) rotate(-0.4deg);
+  box-shadow:
+    0 3px 0 -1px var(--paper-raised),
+    0 3px 0 0 #d6d8cf,
+    0 6px 0 -1px var(--paper-raised),
+    0 6px 0 0 #d6d8cf,
+    0 24px 30px -18px rgb(29 33 38 / 45%);
+}
+
+.case-card-docket {
   font-family: var(--font-sans);
-  font-size: var(--step--1);
-  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  font-weight: 600;
   color: var(--ink-soft);
 }
 
-.case-link-hook {
-  grid-column: 1 / -1;
-  max-width: 60ch;
-  font-size: 0.98rem;
+/* Case names are italicized, as in legal writing. */
+.case-card-name {
+  margin-top: 0.35rem;
+  font-size: var(--step-1);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.case-card-year {
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
   color: var(--ink-soft);
+}
+
+.case-card-hook {
+  max-width: 34ch;
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* A small version of the case page's "Decided" stamp. */
+.mini-stamp {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.75rem;
+  display: grid;
+  justify-items: center;
+  padding: 0.25rem 0.5rem 0.2rem;
+  border: 3px double currentcolor;
+  border-radius: 4px;
+  color: var(--stamp-ink);
+  font-family: var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.92;
+  transform: rotate(-9deg);
+  mask-image: var(--speckle);
+}
+
+.mini-stamp-petitioner {
+  --stamp-ink: var(--petitioner-ink);
+}
+
+.mini-stamp-respondent {
+  --stamp-ink: var(--respondent-ink);
+}
+
+.mini-stamp-word {
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.mini-stamp-line {
+  font-size: 0.48rem;
+  font-weight: 700;
 }
 
 /* ---------- Case view ---------- */
 
 .case {
-  padding: 1.5rem var(--gutter) 4rem;
+  padding: 0 var(--gutter) 4rem;
+}
+
+/* The counsel table: polished mahogany under a warm desk lamp, with a lighter
+   rail along its front edge. The brief cover rests on it. */
+.case-desk {
+  margin: 0 calc(-1 * var(--gutter)) 3rem;
+  padding: 1.5rem var(--gutter) clamp(3rem, 7vw, 4.5rem);
+  border-bottom: 8px solid #6e402a;
+  background:
+    var(--grain),
+    radial-gradient(ellipse 60% 75% at 50% 40%, rgb(255 214 160 / 20%), transparent 70%),
+    repeating-linear-gradient(178deg, transparent 0 7px, rgb(0 0 0 / 7%) 7px 8px, transparent 8px 19px, rgb(255 225 190 / 4%) 19px 21px),
+    repeating-linear-gradient(181.5deg, transparent 0 31px, rgb(0 0 0 / 6%) 31px 33px, transparent 33px 57px),
+    linear-gradient(to bottom, #5a3220, #3c2015);
+  box-shadow: inset 0 12px 18px -12px rgb(0 0 0 / 55%), 0 8px 14px -8px rgb(29 33 38 / 45%);
+}
+
+.case-desk .case-nav {
+  color: var(--paper);
+}
+
+.case-desk .case-position {
+  color: rgb(242 243 238 / 72%);
+}
+
+.case-desk :focus-visible {
+  outline-color: var(--visitor);
 }
 
 .case-nav {
@@ -533,7 +685,7 @@ main:focus,
 .caption {
   position: relative;
   max-width: 44rem;
-  margin: 2.5rem auto 4rem;
+  margin: 2.5rem auto 0;
   padding: clamp(2.25rem, 6vw, 3.5rem) clamp(1.25rem, 5vw, 3rem);
   border: 1px solid #d6d8cf;
   border-radius: 2px;
@@ -543,8 +695,9 @@ main:focus,
     0 4px 0 0 #d6d8cf,
     0 8px 0 -1px var(--paper-raised),
     0 8px 0 0 #d6d8cf,
-    0 22px 34px -18px rgb(29 33 38 / 35%);
+    0 34px 44px -22px rgb(0 0 0 / 65%);
   text-align: center;
+  transform: rotate(-0.6deg);
 }
 
 .caption::before {
@@ -727,8 +880,8 @@ main:focus,
   border-top: 1px solid var(--rule);
 }
 
-/* The caption already ends in a rule, so the first section doesn't need its own. */
-.caption + .case-section {
+/* The counsel table already ends in an edge, so the first section doesn't need a rule. */
+.case-desk + .case-section {
   padding-top: 0;
   border-top: 0;
 }
@@ -1736,28 +1889,6 @@ main:focus,
 
 #record-body > .button {
   justify-self: start;
-}
-
-/* Status on a case you've decided, marked with the visitor's yellow. */
-.case-link-status {
-  grid-column: 1 / -1;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-top: 0.25rem;
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-
-.case-link-status::before {
-  content: "";
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: var(--visitor);
-  box-shadow: 0 0 0 1px rgb(29 33 38 / 35%);
 }
 
 /* ---------- Footer ---------- */

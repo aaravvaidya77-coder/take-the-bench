@@ -104,20 +104,23 @@
 
     <!-- Case view -->
     <article class="view case" id="case-view" hidden aria-labelledby="case-name">
-      <nav class="case-nav" aria-label="Case navigation">
-        <a class="back-link" href="#dockets">All dockets</a>
-        <p class="case-position" id="case-position"></p>
-      </nav>
+      <!-- The brief cover rests on a mahogany counsel table at the top of each case -->
+      <div class="case-desk">
+        <nav class="case-nav" aria-label="Case navigation">
+          <a class="back-link" href="#dockets">All dockets</a>
+          <p class="case-position" id="case-position"></p>
+        </nav>
 
-      <header class="caption" id="caption">
-        <p class="caption-docket" id="caption-docket"></p>
-        <p class="caption-court">In the Supreme Court of the United States</p>
-        <p class="caption-term" id="caption-term"></p>
-        <h1 class="caption-name" id="case-name">Choose a case</h1>
-        <div class="caption-parties" id="caption-parties" aria-live="polite"></div>
-        <p class="caption-writ" id="caption-writ"></p>
-        <p class="caption-hook" id="caption-hook"></p>
-      </header>
+        <header class="caption" id="caption">
+          <p class="caption-docket" id="caption-docket"></p>
+          <p class="caption-court">In the Supreme Court of the United States</p>
+          <p class="caption-term" id="caption-term"></p>
+          <h1 class="caption-name" id="case-name">Choose a case</h1>
+          <div class="caption-parties" id="caption-parties" aria-live="polite"></div>
+          <p class="caption-writ" id="caption-writ"></p>
+          <p class="caption-hook" id="caption-hook"></p>
+        </header>
+      </div>
 
       <section class="case-section" aria-labelledby="question-title">
         <h2 class="case-heading" id="question-title">The question</h2>
